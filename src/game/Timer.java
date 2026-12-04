@@ -32,12 +32,6 @@ public class Timer
             if (timeRemaining > 0) 
             {
                 timeRemaining--;
-
-                int minutes = timeRemaining / 60;
-                int seconds = timeRemaining % 60;
-
-                System.out.printf("\rTime Remaining: %02d:%02d", minutes, seconds);
-                System.out.flush();
             } 
             else 
             {

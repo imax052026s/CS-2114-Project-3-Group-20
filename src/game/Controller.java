@@ -16,6 +16,7 @@ public class Controller
     private Scanner scanner;
     private View view;
     private Model model;
+    private Timer timer;
 
     // ~ Constructors ..........................................................
 
@@ -49,14 +50,22 @@ public class Controller
             char choice = readMenuOption(2);
             if (choice == 'A')
             {
+                timer = new Timer(60);
+                timer.start();
                 String destination = model.startDay();
                 view.printVehicleDestination(destination);
                 boolean day = true;
-                while (day)
+                while (day && !timer.isTimeUp())
                 {
                     model.checkQueue();
                     view.printGameMenu();
                     choice = readMenuOption(7);
+
+                    if (timer.isTimeUp())
+                    {
+                        break;
+                    }
+
                     if (choice == 'A')
                     {
                         model.startProcessing();
@@ -65,10 +74,16 @@ public class Controller
                             view.printPriorityPackage();
                         }
                         boolean processing = true;
-                        while (processing)
+                        while (processing && !timer.isTimeUp())
                         {
                             view.printPackageProcessMenu();
                             choice = readMenuOption(7);
+
+                            if (timer.isTimeUp())
+                            {
+                                break;
+                            }
+
                             if (choice == 'A')
                             {
                                 view.printPackage(
@@ -95,10 +110,16 @@ public class Controller
                             else if (choice == 'E')
                             {
                                 boolean stampAdded = false;
-                                while (!stampAdded)
+                                while (!stampAdded && !timer.isTimeUp())
                                 {
                                     view.printStampMenu();
                                     choice = readMenuOption(20);
+
+                                    if (timer.isTimeUp())
+                                    {
+                                        break;
+                                    }
+
                                     if (choice == 'A')
                                     {
                                         if (!model
@@ -307,10 +328,16 @@ public class Controller
                     {
                         boolean shelfSelected = false;
                         int shelf = 0;
-                        while (!shelfSelected)
+                        while (!shelfSelected && !timer.isTimeUp())
                         {
                             view.printReadShelfNumber();
                             shelf = readIntOption(1, 5) - 1;
+
+                            if (timer.isTimeUp())
+                            {
+                                break;
+                            }
+
                             if (shelf != -2)
                             {
                                 shelfSelected = true;
@@ -318,10 +345,16 @@ public class Controller
                         }
                         boolean shelveSelected = false;
                         int shelve = 0;
-                        while (!shelveSelected)
+                        while (!shelveSelected && !timer.isTimeUp())
                         {
                             view.printReadShelveNumber();
                             shelve = readIntOption(1, 5) - 1;
+
+                            if (timer.isTimeUp())
+                            {
+                                break;
+                            }
+
                             if (shelve != -2)
                             {
                                 shelveSelected = true;
@@ -393,6 +426,7 @@ public class Controller
                     {
                         view.printMessage("Score: " + model.calculateScore());
                         day = false;
+                        timer.stop();
                     }
                     else if (choice == 'G')
                     {
@@ -409,6 +443,8 @@ public class Controller
                         }
                     }
                 }
+
+                view.printMessage("Score: " + model.calculateScore());
             }
             else if (choice == 'B')
             {
@@ -488,7 +524,7 @@ public class Controller
      * @return the valid integer entered, or -1 if the input was not a valid
      *             number or was out of range
      */
-    public int readIntOption(int min, int max)
+    private int readIntOption(int min, int max)
     {
         String input = scanner.nextLine().trim();
         if (input.equals(""))
